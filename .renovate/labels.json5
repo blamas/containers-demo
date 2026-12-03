@@ -1,0 +1,45 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      matchUpdateTypes: ["major"],
+      labels: ["type/major"],
+    },
+    {
+      matchUpdateTypes: ["minor"],
+      labels: ["type/minor"],
+    },
+    {
+      matchUpdateTypes: ["patch"],
+      labels: ["type/patch"],
+    },
+    {
+      matchUpdateTypes: ["digest", "pinDigest"],
+      labels: ["type/digest"],
+    },
+    {
+      matchFileNames: ["apps/**"],
+      addLabels: ["app/{{lookup (split packageFileDir '/') 1}}"],
+    },
+    {
+      matchFileNames: ["apps/**/docker-bake.hcl"],
+      addLabels: ["renovate/app"],
+    },
+    {
+      matchDatasources: ["docker"],
+      addLabels: ["renovate/container"],
+    },
+    {
+      matchManagers: ["github-actions"],
+      addLabels: ["renovate/github-action"],
+    },
+    {
+      matchManagers: ["gomod"],
+      addLabels: ["renovate/go"],
+    },
+    {
+      matchManagers: ["mise"],
+      addLabels: ["renovate/mise"],
+    },
+  ],
+}

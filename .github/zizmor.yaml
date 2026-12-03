@@ -1,0 +1,6 @@
+---
+rules:
+  self-repository:
+    # actionlint does not parse the `$/` form yet; `./` resolves to the same
+    # repository and ref.
+    disable: true

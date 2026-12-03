@@ -1,0 +1,123 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Adapted from github.com/home-operations/containers (Apache-2.0); modified, see THIRD_PARTY_NOTICES.md.
+name: Pull Request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changed:
+    name: Get Changed Apps
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      apps: ${{ steps.apps.outputs.apps }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get Apps
+        id: apps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Shared build and test inputs touch every image.
+          if git diff --quiet "$BASE_SHA" HEAD -- .github tests go.mod go.sum .mise.toml mise.lock .mise; then
+            changed=$(git diff --name-only "$BASE_SHA" HEAD -- apps | cut -d/ -f2)
+          else
+            changed=$(find apps -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
+          fi
+          apps=$(printf '%s\n' "$changed" | sort -u \
+              | while read -r app; do if [ -f "apps/$app/docker-bake.hcl" ]; then echo "$app"; fi; done \
+              | jq -Rcs 'split("\n") | map(select(length > 0))')
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          echo "apps: $apps"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      # The tests need no cgo.
+      CGO_ENABLED: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Mise
+        uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        with:
+          version: "2026.11.10"
+          experimental: true
+          install_args: --locked
+
+      - name: Compile Tests
+        run: go test -run='^$' ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Droast
+        run: droast .
+
+      - name: Shellcheck
+        run: find apps -name '*.sh' -print0 | xargs -0 --no-run-if-empty shellcheck
+
+      - name: Actionlint
+        run: actionlint
+
+      - name: Zizmor
+        run: zizmor --offline .github
+
+  build:
+    if: ${{ needs.changed.outputs.apps != '[]' }}
+    name: Build ${{ matrix.app }}
+    needs:
+      - changed
+    uses: ./.github/workflows/app-builder.yaml
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      matrix:
+        app: ${{ fromJSON(needs.changed.outputs.apps) }}
+      fail-fast: false
+      max-parallel: 2
+    with:
+      app: ${{ matrix.app }}
+      release: false
+
+  status:
+    if: ${{ !cancelled() }}
+    name: Build Success
+    needs:
+      - build
+      - changed
+      - lint
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Any jobs failed?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: All jobs passed or skipped?
+        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"

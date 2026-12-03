@@ -1,0 +1,15 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: "Bump mise in the image and in mise-action's version together",
+      matchPackageNames: ["jdx/mise"],
+      groupName: "mise",
+    },
+    {
+      description: "Bump the Dockerfile syntax image in every app on one branch",
+      matchPackageNames: ["docker/dockerfile"],
+      groupName: "docker/dockerfile",
+    },
+  ],
+}

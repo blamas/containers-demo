@@ -1,0 +1,19 @@
+[settings]
+experimental = true
+
+[tools]
+"aqua:casey/just" = "1.59.0"
+"aqua:cli/cli" = "2.105.0"
+"aqua:evilmartians/lefthook" = "2.2.2"
+"aqua:gitleaks/gitleaks" = "8.30.1"
+"aqua:jqlang/jq" = "1.8.2"
+"aqua:koalaman/shellcheck" = "0.11.0"
+"aqua:rhysd/actionlint" = "1.7.12"
+"aqua:zizmorcore/zizmor" = "1.32.0"
+"github:immanuwell/dockerfile-roast" = "1.7.0"
+go = "1.27.4"
+node = "26.13.1"
+"npm:oxfmt" = "0.79.0"
+
+[hooks]
+postinstall = "lefthook install"

@@ -1,0 +1,54 @@
+---
+# Areas
+- name: area/apps
+  color: "1d76db"
+- name: area/docs
+  color: "1d76db"
+- name: area/github
+  color: "1d76db"
+- name: area/just
+  color: "1d76db"
+- name: area/mise
+  color: "1d76db"
+- name: area/renovate
+  color: "1d76db"
+- name: area/tests
+  color: "1d76db"
+# Apps
+- name: app/archive-job
+  color: "5319e7"
+- name: app/dice-exporter
+  color: "5319e7"
+- name: app/echo-api
+  color: "5319e7"
+- name: app/go-server
+  color: "5319e7"
+- name: app/notes-ui
+  color: "5319e7"
+- name: app/toolbox
+  color: "5319e7"
+# Renovate Types
+- name: renovate/app
+  color: "0e8a16"
+- name: renovate/container
+  color: "0e8a16"
+- name: renovate/github-action
+  color: "0e8a16"
+- name: renovate/go
+  color: "0e8a16"
+- name: renovate/mise
+  color: "0e8a16"
+# Semantic Types
+- name: type/digest
+  color: "c2e0c6"
+- name: type/patch
+  color: "2b8a3e"
+- name: type/minor
+  color: "fbca04"
+- name: type/major
+  color: "d73a4a"
+# Uncategorized
+- name: hold
+  color: "9a6700"
+- name: vulnerability
+  color: "b60205"

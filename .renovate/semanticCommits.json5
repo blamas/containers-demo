@@ -1,0 +1,66 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      matchUpdateTypes: ["major"],
+      semanticCommitType: "feat",
+      commitMessageAction: "update",
+      commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}})!:",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+    },
+    {
+      matchUpdateTypes: ["minor"],
+      semanticCommitType: "feat",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+    },
+    {
+      matchUpdateTypes: ["patch"],
+      semanticCommitType: "fix",
+      commitMessageExtra: "( {{currentVersion}} → {{newVersion}} )",
+    },
+    {
+      matchUpdateTypes: ["digest"],
+      semanticCommitType: "chore",
+      commitMessageExtra: "( {{currentDigestShort}} → {{newDigestShort}} )",
+    },
+    {
+      matchUpdateTypes: ["pinDigest"],
+      semanticCommitType: "chore",
+      commitMessageExtra: "( {{newDigestShort}} )",
+    },
+    {
+      description: "App dependencies: scope and branch per app",
+      matchFileNames: ["apps/**"],
+      additionalBranchPrefix: "{{lookup (split packageFileDir '/') 1}}-",
+      commitMessageTopic: "{{depName}}",
+      semanticCommitScope: "{{lookup (split packageFileDir '/') 1}}",
+    },
+    {
+      description: "Keep the mise group on one branch: the app rule's per-app prefix would split it",
+      matchPackageNames: ["jdx/mise"],
+      additionalBranchPrefix: "",
+    },
+    {
+      description: "Keep the Dockerfile syntax group on one branch, scoped to every app instead of the first one",
+      matchPackageNames: ["docker/dockerfile"],
+      additionalBranchPrefix: "",
+      semanticCommitScope: "apps",
+    },
+    {
+      matchManagers: ["github-actions"],
+      semanticCommitType: "ci",
+      semanticCommitScope: "github-action",
+      commitMessageTopic: "action {{depName}}",
+    },
+    {
+      matchManagers: ["gomod"],
+      semanticCommitScope: "go",
+      commitMessageTopic: "module {{depName}}",
+    },
+    {
+      matchManagers: ["mise"],
+      semanticCommitScope: "mise",
+      commitMessageTopic: "tool {{depName}}",
+    },
+  ],
+}

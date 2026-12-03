@@ -1,0 +1,73 @@
+---
+area/apps:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/**/*
+
+area/docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - README.md
+          - CLAUDE.md
+          - docs/**/*
+          - apps/*/README.md
+
+area/github:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**/*
+
+area/just:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .justfile
+
+area/mise:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .mise.toml
+          - mise.lock
+          - .mise/**/*
+
+area/renovate:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .renovate/**/*
+          - .renovaterc.json5
+
+area/tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - tests/**/*
+          - go.mod
+          - go.sum
+
+app/archive-job:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/archive-job/**/*
+
+app/dice-exporter:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/dice-exporter/**/*
+
+app/echo-api:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/echo-api/**/*
+
+app/go-server:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/go-server/**/*
+
+app/notes-ui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/notes-ui/**/*
+
+app/toolbox:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/toolbox/**/*

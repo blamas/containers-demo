@@ -1,0 +1,16 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: "Auto-merge minor, patch and digest updates once checks pass",
+      matchUpdateTypes: ["minor", "patch", "digest", "pin", "pinDigest"],
+      automerge: true,
+      automergeType: "pr",
+    },
+    {
+      description: "Never auto-merge bats-core: toolbox builds it from a git tag, so read every bump and check the commit the new tag names",
+      matchDepNames: ["bats-core/bats-core"],
+      automerge: false,
+    },
+  ],
+}

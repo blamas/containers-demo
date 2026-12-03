@@ -1,0 +1,20 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  packageRules: [
+    {
+      description: "Docker digests and anonymous Docker Hub tag lists carry no release timestamp: age them only when one exists",
+      matchDatasources: ["docker"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      description: "Fix mise aqua:jqlang/jq version extraction (prefixed release tags)",
+      matchDepNames: ["aqua:jqlang/jq"],
+      extractVersion: "^jq-(?<version>.+)$",
+    },
+    {
+      description: "mise generates these lock directories; mise.lock pins them",
+      matchFileNames: [".mise/locks/**"],
+      enabled: false,
+    },
+  ],
+}

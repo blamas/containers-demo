@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Adapted from github.com/home-operations/containers (Apache-2.0); modified, see THIRD_PARTY_NOTICES.md.
+name: App Builder
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        type: string
+        description: App Name
+        required: true
+      no-cache:
+        type: boolean
+        description: No Cache
+        required: false
+        default: false
+      release:
+        type: boolean
+        description: Release
+        required: true
+
+concurrency:
+  group: ${{ inputs.release && format('app-builder-{0}', inputs.app) || format('app-builder-{0}-{1}', inputs.app, github.run_id) }}
+  cancel-in-progress: false
+
+# No permissions here: the build job gets the caller's, read-only on packages
+# for pull requests and write for releases.
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get App Options
+        uses: ./.github/actions/app-options
+        id: app-options
+        with:
+          app: ${{ inputs.app }}
+
+      - name: Get App Versions
+        uses: ./.github/actions/app-versions
+        id: app-versions
+        with:
+          upstream-version: ${{ steps.app-options.outputs.version }}
+
+      - name: Build App Metadata
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        id: meta
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
+        with:
+          flavor: latest=false
+          images: |
+            ghcr.io/${{ github.repository }}/${{ inputs.app }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ steps.app-versions.outputs.semantic }},enable=${{ steps.app-versions.outputs.is-valid-semver && inputs.release }}
+            type=raw,value=rolling,enable=${{ inputs.release }}
+            type=raw,value=sandbox,enable=${{ ! inputs.release }}
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build App
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          files: |
+            ./docker-bake.hcl
+            cwd://${{ steps.meta.outputs.bake-file }}
+          set: |
+            *.cache-from=${{ format('type=registry,ref=ghcr.io/{0}/build_cache:{1}', github.repository, inputs.app) }}
+            *.cache-to=${{ inputs.release && format('type=registry,ref=ghcr.io/{0}/build_cache:{1},mode=max,compression=zstd,force-compression=true', github.repository, inputs.app) || '' }}
+            *.labels.org.opencontainers.image.title=${{ inputs.app }}
+            *.labels.org.opencontainers.image.url=https://ghcr.io/${{ github.repository }}/${{ inputs.app }}
+            *.labels.org.opencontainers.image.version=${{ steps.app-options.outputs.version }}
+            *.labels.org.opencontainers.image.revision=${{ github.sha }}
+            *.labels.org.opencontainers.image.vendor=${{ github.repository_owner }}
+            *.no-cache=${{ inputs.no-cache }}
+            *.output=${{ inputs.release && 'type=registry,compression=zstd,force-compression=true' || 'type=docker' }}
+            *.platform=linux/amd64
+            *.secrets=id=github_token,env=GITHUB_TOKEN
+          source: ./apps/${{ inputs.app }}
+          targets: image
+
+      - name: Run App Tests
+        if: ${{ ! inputs.release }}
+        uses: ./.github/actions/app-tests
+        with:
+          app: ${{ inputs.app }}
+          image: ghcr.io/${{ github.repository }}/${{ inputs.app }}:sandbox

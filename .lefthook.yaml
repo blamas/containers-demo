@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/evilmartians/lefthook/master/schema.json
+pre-commit:
+  parallel: true
+  skip:
+    - merge
+    - rebase
+  jobs:
+    - name: gofmt
+      glob: "*.go"
+      run: gofmt -s -w {staged_files}
+      stage_fixed: true
+    - name: oxfmt
+      glob: "*.{yaml,yml,md,json,json5}"
+      exclude:
+        - ".mise/locks/**"
+      run: oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: just-fmt
+      glob: "{.justfile,*.just}"
+      run: for f in {staged_files}; do just --fmt --justfile "$f"; done
+      stage_fixed: true
+    - name: mise
+      glob: ".mise.toml"
+      run: mise fmt && mise lock --quiet && git add mise.lock .mise/locks
+      stage_fixed: true
+    - name: gitleaks
+      run: gitleaks git --staged --redact --no-banner
+    - name: shellcheck
+      glob: "*.sh"
+      run: shellcheck {staged_files}
+    - name: droast
+      glob: "**/Dockerfile"
+      run: droast {staged_files}
+    - name: actionlint
+      glob: ".github/workflows/*.yaml"
+      run: actionlint {staged_files}
+    - name: zizmor
+      glob:
+        - ".github/workflows/*.yaml"
+        - ".github/actions/**/action.yaml"
+      run: zizmor --offline {staged_files}

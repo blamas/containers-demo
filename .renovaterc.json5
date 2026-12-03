@@ -1,0 +1,25 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    "github>blamas/containers-demo//.renovate/autoMerge.json5",
+    "github>blamas/containers-demo//.renovate/customManagers.json5",
+    "github>blamas/containers-demo//.renovate/overrides.json5",
+    "github>blamas/containers-demo//.renovate/groups.json5",
+    "github>blamas/containers-demo//.renovate/labels.json5",
+    "github>blamas/containers-demo//.renovate/semanticCommits.json5",
+    ":dependencyDashboard",
+    ":semanticCommits",
+  ],
+  dependencyDashboard: true,
+  dependencyDashboardTitle: "Renovate Dashboard 🤖",
+  schedule: ["at any time"],
+  // A pulled release never reaches an image: updates wait three days (see .renovate/overrides.json5 for Docker).
+  minimumReleaseAge: "3 days",
+  // No branch protection: Renovate checks the status itself before merging.
+  platformAutomerge: false,
+  // A merge leaves the other green branches alone, so the run it triggers merges the next one instead of restarting CI.
+  rebaseWhen: "conflicted",
+}

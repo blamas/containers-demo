@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>echo-api</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        max-width: 40rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+      }
+      code {
+        background: #f2f2f2;
+        padding: 0 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>echo-api</h1>
+    <p>A demo service that answers with what it was sent.</p>
+    <ul>
+      <li><code>GET /api/echo?msg=hello</code>: the message back, with its length</li>
+      <li><code>GET /api/admin</code>: needs basic auth</li>
+      <li><code>GET /api/healthz</code>: probe</li>
+    </ul>
+  </body>
+</html>

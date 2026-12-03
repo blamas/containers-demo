@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+# Adapted from github.com/home-operations/containers (Apache-2.0); modified, see THIRD_PARTY_NOTICES.md.
+name: App Tests
+description: Takes an app and image then runs tests
+
+inputs:
+  app:
+    description: App Name
+    required: true
+  image:
+    description: Image
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Mise
+      uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      with:
+        version: "2026.11.10"
+        experimental: true
+        install_args: --locked
+
+    - name: Run Tests
+      shell: bash
+      env:
+        APP: ${{ inputs.app }}
+        CGO_ENABLED: "0"
+        TEST_IMAGE: ${{ inputs.image }}
+      run: |
+        go test -v ./apps/${APP}/...

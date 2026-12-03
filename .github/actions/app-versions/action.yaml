@@ -1,0 +1,58 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+# Adapted from github.com/home-operations/containers (Apache-2.0); modified, see THIRD_PARTY_NOTICES.md.
+name: App Versions
+description: Takes an upstream version string and returns various version types
+
+inputs:
+  upstream-version:
+    description: Upstream Version
+    required: true
+
+outputs:
+  is-valid-semver:
+    description: If version is valid semantic versioning
+    value: ${{ steps.versions.outputs.is-valid-semver }}
+  semantic:
+    description: Semantic Version
+    value: ${{ steps.versions.outputs.semantic }}
+  raw:
+    description: Raw Version
+    value: ${{ steps.versions.outputs.raw }}
+  upstream:
+    description: Upstream Version
+    value: ${{ steps.versions.outputs.upstream }}
+
+runs:
+  using: composite
+  steps:
+    - name: App Versions
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      id: versions
+      env:
+        UPSTREAM_VERSION: ${{ inputs.upstream-version }}
+      with:
+        script: |
+          // Strip the v prefix and pre-release info
+          function sanitize(version) {
+              return version.replace(/^v/, '').split('-')[0];
+          }
+
+          function calver() {
+              const now = new Date();
+              return `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
+          }
+
+          const upstreamVersion = process.env.UPSTREAM_VERSION;
+          const strictSemverRegex = /^v?(\d+(\.\d+)?(\.\d+)?)/;
+
+          const parsedVersion = strictSemverRegex.exec(upstreamVersion);
+          const isValidSemver = parsedVersion !== null;
+          const [major, minor = '0', patch = '0'] = isValidSemver ? parsedVersion[1].split('.') : [];
+          const semanticVersion = isValidSemver ? `${Number(major)}.${Number(minor)}.${Number(patch)}` : calver();
+          const rawVersion = isValidSemver ? sanitize(upstreamVersion) : upstreamVersion;
+
+          core.setOutput('is-valid-semver', isValidSemver);
+          core.setOutput('semantic', semanticVersion);
+          core.setOutput('raw', rawVersion);
+          core.setOutput('upstream', upstreamVersion);
