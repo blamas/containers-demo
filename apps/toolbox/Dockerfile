@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM docker.io/library/debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS tools
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS tools
 ARG BUN_VERSION
 ARG GH_VERSION
 ARG JUST_VERSION
@@ -17,7 +17,7 @@ RUN \
 COPY scripts/fetch-tools.sh /fetch-tools.sh
 RUN --mount=type=secret,id=github_token,required=false sh /fetch-tools.sh /out
 
-FROM docker.io/library/debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS bats
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS bats
 ARG BATS_VERSION
 RUN \
     apt-get -qq update \
@@ -32,7 +32,7 @@ RUN \
     && test "$(git -C /src rev-parse HEAD)" = "$commit" \
     && /src/install.sh /out
 
-FROM docker.io/library/debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+FROM docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ENV HOME=/home/toolbox \
     GH_NO_UPDATE_NOTIFIER=1 \
