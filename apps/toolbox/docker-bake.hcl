@@ -6,7 +6,7 @@ variable "APP" {
 
 variable "VERSION" {
   // renovate: datasource=github-releases depName=cli/cli
-  default = "2.105.0"
+  default = "2.106.0"
 }
 
 variable "SOURCE" {
