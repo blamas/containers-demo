@@ -15,7 +15,7 @@ variable "SOURCE" {
 
 variable "BATS_VERSION" {
   // renovate: datasource=github-tags depName=bats-core/bats-core
-  default = "v1.13.0@3bca150ec86275d6d9d5a4fd7d48ab8b6c6f3d87"
+  default = "v1.14.0@eb7f42f8d608ac693d7a4b67474f6714ea68cfc5"
 }
 
 variable "BUN_VERSION" {
