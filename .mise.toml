@@ -12,7 +12,7 @@ experimental = true
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "github:immanuwell/dockerfile-roast" = "1.8.0"
 go = "1.27.4"
-node = "26.13.1"
+node = "26.14.0"
 "npm:oxfmt" = "0.79.0"
 
 [hooks]
