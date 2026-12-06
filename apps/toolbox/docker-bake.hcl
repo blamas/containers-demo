@@ -35,7 +35,7 @@ variable "JUST_VERSION" {
 
 variable "MISE_VERSION" {
   // renovate: datasource=github-releases depName=jdx/mise versioning=loose
-  default = "2026.12.1"
+  default = "2026.12.2"
 }
 
 variable "YQ_VERSION" {
