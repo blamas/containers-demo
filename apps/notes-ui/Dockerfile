@@ -7,14 +7,14 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run check && npm test && npm run build
 
-FROM docker.io/library/python:3.15.2-alpine@sha256:5958ff510401d845cd39ae2c4a56503425026b4a9b344d86df5454918adbee79 AS backend
+FROM docker.io/library/python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7 AS backend
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY backend/ backend/
 # The runtime stage copies from here, so a failing test fails the build
 RUN python -m unittest discover -s backend/tests && rm -rf backend/tests
 
-FROM docker.io/library/python:3.15.2-alpine@sha256:5958ff510401d845cd39ae2c4a56503425026b4a9b344d86df5454918adbee79
+FROM docker.io/library/python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
