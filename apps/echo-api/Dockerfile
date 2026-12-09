@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM docker.io/library/python:3.15.3-alpine@sha256:477f92f4be4ed72d2e8847320735632af913a58af741d40fcbff5a7a5ce275cb AS test
+FROM docker.io/library/python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7 AS test
 WORKDIR /src
 COPY api/ api/
 COPY tests/ tests/
@@ -9,7 +9,7 @@ RUN \
     python -B -m unittest discover -s tests \
     && python -m compileall -q -d /app api
 
-FROM docker.io/library/python:3.15.3-alpine@sha256:477f92f4be4ed72d2e8847320735632af913a58af741d40fcbff5a7a5ce275cb
+FROM docker.io/library/python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
