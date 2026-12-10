@@ -13,7 +13,7 @@ experimental = true
 "github:immanuwell/dockerfile-roast" = "1.8.0"
 go = "1.27.4"
 node = "26.15.0"
-"npm:oxfmt" = "0.81.0"
+"npm:oxfmt" = "0.82.0"
 
 [hooks]
 postinstall = "lefthook install"
