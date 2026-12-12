@@ -25,7 +25,7 @@ variable "BUN_VERSION" {
 
 variable "KUBECTL_VERSION" {
   // renovate: datasource=github-releases depName=kubernetes/kubernetes
-  default = "1.37.3"
+  default = "1.37.4"
 }
 
 variable "JUST_VERSION" {
