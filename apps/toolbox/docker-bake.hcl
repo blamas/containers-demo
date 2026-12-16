@@ -40,7 +40,7 @@ variable "MISE_VERSION" {
 
 variable "YQ_VERSION" {
   // renovate: datasource=github-releases depName=mikefarah/yq
-  default = "4.54.3"
+  default = "4.55.1"
 }
 
 group "default" {
