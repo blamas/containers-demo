@@ -2,7 +2,7 @@
 experimental = true
 
 [tools]
-"aqua:casey/just" = "1.59.0"
+"aqua:casey/just" = "1.60.0"
 "aqua:cli/cli" = "2.108.0"
 "aqua:evilmartians/lefthook" = "2.3.3"
 "aqua:gitleaks/gitleaks" = "8.30.1"
