@@ -30,7 +30,7 @@ variable "KUBECTL_VERSION" {
 
 variable "JUST_VERSION" {
   // renovate: datasource=github-releases depName=casey/just
-  default = "1.59.0"
+  default = "1.60.0"
 }
 
 variable "MISE_VERSION" {
